@@ -169,9 +169,8 @@ button[disabled]{opacity:.65;cursor:progress !important}
 <div id="error-mensaje" role="alert" class="error"></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
-<button type="submit" style="min-height: 56px; padding: 0 34px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; border: 2px solid #4A1F5C; background: #4A1F5C; color: #FFFFFF">Enviar consulta</button>
+<button type="submit" style="min-height: 56px; padding: 0 34px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; border: 2px solid #4A1F5C; background: #4A1F5C; color: #FFFFFF">Enviar consulta por WhatsApp</button>
 </div>
-<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none">
 <div role="status" id="estado"></div>
 </form>
 </section>
@@ -190,9 +189,8 @@ button[disabled]{opacity:.65;cursor:progress !important}
 </a>
 </div>
 <script>
-// Correo que recibe las consultas del formulario
-const CORREO = 'claracrzz1388@gmail.com';
-const ENVIO = 'https://formsubmit.co/ajax/' + CORREO;
+// Número de WhatsApp que recibe las consultas del formulario (código de país y área, sin + ni espacios)
+const WHATSAPP = '5493412017380';
 
 // Menú desplegable
 const boton = document.getElementById('boton-menu');
@@ -218,7 +216,6 @@ document.addEventListener('keydown', (e) => {
 // Formulario
 const formulario = document.getElementById('formulario');
 const estado = document.getElementById('estado');
-const enviar = formulario.querySelector('button[type="submit"]');
 const CAMPOS = ['nombre', 'email', 'telefono', 'mensaje'];
 
 function revisar(d) {
@@ -252,9 +249,8 @@ CAMPOS.forEach((campo) => {
   });
 });
 
-formulario.addEventListener('submit', async (e) => {
+formulario.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (enviar.disabled) return;
 
   const d = Object.fromEntries(CAMPOS.map((c) => [c, formulario.elements[c].value.trim()]));
   const errores = revisar(d);
@@ -265,32 +261,17 @@ formulario.addEventListener('submit', async (e) => {
     return;
   }
 
-  enviar.disabled = true;
-  estado.textContent = 'Enviando tu consulta…';
-  try {
-    const respuesta = await fetch(ENVIO, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        'Nombre y apellido': d.nombre,
-        email: d.email,
-        'Teléfono': d.telefono,
-        Mensaje: d.mensaje,
-        _subject: 'Consulta desde la página web de ' + d.nombre,
-        _template: 'table',
-        _honey: formulario.elements._honey.value
-      })
-    });
-    const r = await respuesta.json();
-    if (!respuesta.ok || String(r.success) !== 'true') throw new Error(r.message || 'Sin confirmación');
-    formulario.reset();
-    estado.textContent = '¡Gracias! Tu consulta fue enviada.';
-  } catch (error) {
-    console.error('No se pudo enviar la consulta:', error);
-    estado.textContent = 'No se pudo enviar la consulta. Escribime por WhatsApp o a ' + CORREO + '.';
-  } finally {
-    enviar.disabled = false;
-  }
+  const texto = 'Hola, te hablo desde la página web y quiero consultar por: ' + d.mensaje +
+    '\n\nNombre y apellido: ' + d.nombre + '\nE-mail: ' + d.email + '\nTeléfono: ' + d.telefono;
+  const enlace = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
+  window.open(enlace, '_blank', 'noopener');
+
+  const abrir = document.createElement('a');
+  abrir.href = enlace;
+  abrir.target = '_blank';
+  abrir.rel = 'noopener';
+  abrir.textContent = 'Abrir WhatsApp';
+  estado.replaceChildren('Tu consulta ya está escrita en WhatsApp. Tocá enviar ahí para que me llegue. ¿No se abrió? ', abrir);
 });
 </script>
 </body>
