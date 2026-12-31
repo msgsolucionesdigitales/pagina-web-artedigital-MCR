@@ -281,11 +281,8 @@ dialog .botones .boton.linea{border-color:var(--violeta);color:var(--violeta)}di
 .chips .falta{background:none;outline:2px dashed #A97BBD;outline-offset:-2px}
 @media (max-width:860px){.saberes{grid-template-columns:1fr}}
 
-/* Celular: servicios compactos; trabajos y testimonios se deslizan de costado */
+/* Celular: servicios compactos; trabajos y testimonios van uno debajo del otro */
 @media (max-width:640px){
-.obras,.testimonios{display:flex;gap:16px;margin-right:calc(var(--borde)*-1);margin-left:calc(var(--borde)*-1);padding:4px var(--borde) 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--borde)}
-.obras>li,.testimonios>li{flex:0 0 82%;scroll-snap-align:start}
-.js .obras>.aparece,.js .testimonios>.aparece{opacity:1;transform:none}
 .rejilla:not(.testimonios) .tarjeta:not(.destacada .tarjeta){display:grid;grid-template-columns:72px 1fr;gap:0 16px}
 .rejilla li:not(.destacada) .icono{width:72px;height:72px;grid-row:span 3;border-radius:16px}.rejilla li:not(.destacada) .icono svg{width:72px;height:72px}
 .rejilla li:not(.destacada) .cubo{scale:.75}
